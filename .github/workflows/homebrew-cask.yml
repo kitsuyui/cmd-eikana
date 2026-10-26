@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   cask:
+    if: github.repository == 'dominion525/cmd-eikana'
     # brew style を使うので Homebrew の入った macOS イメージで走らせる。
     runs-on: macos-26
     timeout-minutes: 15

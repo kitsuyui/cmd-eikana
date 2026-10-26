@@ -13,6 +13,18 @@ import Testing
 extension GlobalStateTests {
   @Suite struct SettingScreenTests {
 
+    @MainActor @Test func sourceBuildCannotEnableBinaryUpdates() {
+      let controller = PreferenceScreens.setting
+      #expect(!controller.checkUpdateAtlaunch.isEnabled)
+      #expect(controller.checkUpdateAtlaunch.state == .off)
+      controller.checkUpdateAtlaunch.state = .on
+      controller.clickCheckUpdateAtlaunch(controller.checkUpdateAtlaunch)
+      #expect(controller.checkUpdateAtlaunch.state == .off)
+      #expect(Bundle.main.bundleIdentifier == "io.github.kitsuyui.cmd-eikana")
+      #expect(Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") == nil)
+      #expect(Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") == nil)
+    }
+
     @Test(arguments: [
       (SMAppService.Status.enabled, true),
       (SMAppService.Status.requiresApproval, true),

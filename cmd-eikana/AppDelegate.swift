@@ -7,7 +7,6 @@
 //
 
 import Cocoa
-import Sparkle
 
 var statusItem = NSStatusBar.system.statusItem(withLength: CGFloat(NSStatusItem.variableLength))
 var loginItem = NSMenuItem()
@@ -18,9 +17,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   var windowController: NSWindowController?
   var preferenceWindowController: PreferenceWindowController!
   let keyEvent = KeyEvent()
-  // Sparkle。開始は起動処理の中で行う（旧設定の引き継ぎを先に済ませるため）
-  let updaterController = SPUStandardUpdaterController(
-    startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
 
   func applicationDidFinishLaunching(_ aNotification: Notification) {
     // Insert code here to initialize your application
@@ -31,19 +27,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     let userDefaults = UserDefaults.standard
 
-    // 自動起動（旧方式の無効化、初回の既定オン、旧方式からの移行）
-    prepareLaunchAtStartupOnLaunch(
-      defaults: userDefaults,
-      currentVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
-
-    // 旧設定「起動時にアップデートを確認」を Sparkle の自動確認設定へ引き継ぐ（キーを消すので 1 度だけ走る）
-    if let automaticallyChecks = StartupSettings.legacyAutomaticUpdateCheck(
-      saved: userDefaults.object(forKey: "checkUpdateAtlaunch"))
-    {
-      updaterController.updater.automaticallyChecksForUpdates = automaticallyChecks
-      userDefaults.removeObject(forKey: "checkUpdateAtlaunch")
+    // Test hosts must not register login items or persist launch settings.
+    if !StartupSettings.isRunningAsTestHost(environment: ProcessInfo.processInfo.environment) {
+      prepareLaunchAtStartupOnLaunch(
+        defaults: userDefaults,
+        currentVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
     }
-    updaterController.startUpdater()
 
     // 除外アプリ設定
     exclusionAppsList = StartupSettings.exclusionApps(
@@ -120,7 +109,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   @IBAction func open(_ sender: NSButton) {
-    if let checkURL = URL(string: "https://eikana.dominion525.com/") {
+    if let checkURL = URL(string: "https://github.com/kitsuyui/cmd-eikana") {
       if NSWorkspace.shared.open(checkURL) {
         print("url successfully opened")
       }

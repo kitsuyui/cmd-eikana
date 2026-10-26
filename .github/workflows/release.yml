@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   release:
+    if: github.repository == 'dominion525/cmd-eikana'
     # Icon Composer 形式のアイコンを Xcode 26 でコンパイルするため macOS 26 のイメージを使う。arm64 専用ビルド。
     runs-on: macos-26
     timeout-minutes: 45
@@ -209,6 +210,7 @@ jobs:
 
   # 失敗しても homebrew-cask.yml を手動実行すれば cask だけを更新できるので、リリースのやり直しは要らない。
   homebrew-cask:
+    if: github.repository == 'dominion525/cmd-eikana'
     needs: release
     uses: ./.github/workflows/homebrew-cask.yml
     secrets:

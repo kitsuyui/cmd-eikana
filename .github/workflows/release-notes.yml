@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   notes:
+    if: github.repository == 'dominion525/cmd-eikana'
     # ビルドは行わないので macOS イメージは不要。
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -26,10 +26,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>io.github.dominion525.cmd-eikana</string>
+			<string>io.github.kitsuyui.cmd-eikana</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>io.github.dominion525.cmd-eikana</string>
+				<string>io.github.kitsuyui.cmd-eikana</string>
 			</array>
 		</dict>
 	</array>
@@ -45,11 +45,5 @@
 	<string>Main</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUFeedURL</key>
-	<string>https://eikana.dominion525.com/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>0MdoL3JIvI/Xpqg9gBz0JL9OGDIi7tFu3b7M3pieA/0=</string>
 </dict>
 </plist>

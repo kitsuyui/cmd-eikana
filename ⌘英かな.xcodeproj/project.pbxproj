@@ -32,7 +32,6 @@
 		7A9C0A012F3B4C5D6E7F0017 /* ActiveAppTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9C0A012F3B4C5D6E7F0016 /* ActiveAppTracker.swift */; };
 		7A9C0A012F3B4C5D6E7F0019 /* StartupSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9C0A012F3B4C5D6E7F0018 /* StartupSettings.swift */; };
 		7A9C0A012F3B4C5D6E7F001B /* ExclusionListEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9C0A012F3B4C5D6E7F001A /* ExclusionListEditor.swift */; };
-		7A9C0A012F3B4C5D6E7F0002 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 7A9C0A012F3B4C5D6E7F0003 /* Sparkle */; };
 		CE754CC52FBF9D8C009FEB47 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = CE754CC42FBF9D8C009FEB47 /* AppIcon.icon */; };
 /* End PBXBuildFile section */
 
@@ -116,7 +115,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7A9C0A012F3B4C5D6E7F0002 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -236,7 +234,6 @@
 			);
 			name = "⌘英かな";
 			packageProductDependencies = (
-				7A9C0A012F3B4C5D6E7F0003 /* Sparkle */,
 			);
 			productName = StatusBarApp;
 			productReference = 629428171D387503001BD4E9 /* ⌘英かな.app */;
@@ -311,7 +308,6 @@
 			);
 			mainGroup = 6294280E1D387503001BD4E9;
 			packageReferences = (
-				7A9C0A012F3B4C5D6E7F0004 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			productRefGroup = 629428181D387503001BD4E9 /* Products */;
 			projectDirPath = "";
@@ -449,7 +445,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.dominion525.cmd-eikana-helper";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.kitsuyui.cmd-eikana-helper";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -471,7 +467,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.dominion525.cmd-eikana-helper";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.kitsuyui.cmd-eikana-helper";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -605,7 +601,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.dominion525.cmd-eikana";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.kitsuyui.cmd-eikana";
 				PRODUCT_NAME = "⌘英かな";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
@@ -627,7 +623,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "io.github.dominion525.cmd-eikana";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.kitsuyui.cmd-eikana";
 				PRODUCT_NAME = "⌘英かな";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
@@ -654,7 +650,7 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "Dominion525.cmd-eikanaTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "kitsuyui.cmd-eikanaTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
@@ -685,7 +681,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 15.7;
 				MARKETING_VERSION = 1.0;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "Dominion525.cmd-eikanaTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "kitsuyui.cmd-eikanaTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -737,24 +733,6 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		7A9C0A012F3B4C5D6E7F0004 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sparkle-project/Sparkle";
-			requirement = {
-				kind = exactVersion;
-				version = 2.9.6;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		7A9C0A012F3B4C5D6E7F0003 /* Sparkle */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7A9C0A012F3B4C5D6E7F0004 /* XCRemoteSwiftPackageReference "Sparkle" */;
-			productName = Sparkle;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 6294280F1D387503001BD4E9 /* Project object */;
 }

@@ -96,7 +96,7 @@ func launchAtStartupIsRegistered() -> Bool {
 /// 旧方式の登録を無効にする手段はこの API しかないため、非推奨と承知で使っている（ビルド時に警告が出る）。
 /// ヘルパーがバンドルに同梱されている間しか効かないので、ヘルパーを削除するときにこの関数も消す
 func disableLegacyHelperLoginItem() {
-  if !SMLoginItemSetEnabled("io.github.dominion525.cmd-eikana-helper" as CFString, false) {
+  if !SMLoginItemSetEnabled("io.github.kitsuyui.cmd-eikana-helper" as CFString, false) {
     print("Failed to disable legacy helper login item.")
   }
 }

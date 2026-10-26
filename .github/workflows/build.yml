@@ -25,6 +25,10 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
+      - name: Verify fork boundaries
+        run: |
+          python3 Scripts/verify-fork.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s Scripts -p test_fork_policy.py
       - name: Xcode の版を表示
         run: xcodebuild -version
       # 計測データとバイナリの場所を次のステップで指定するため、DerivedData の置き場所を固定する
@@ -123,7 +127,11 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - name: Verify fork boundaries
+        run: |
+          python3 Scripts/verify-fork.py
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s Scripts -p test_fork_policy.py
       - name: Xcode の版を表示
         run: xcodebuild -version
       - name: Release ビルド
-        run: xcodebuild -quiet -project "⌘英かな.xcodeproj" -scheme "⌘英かな" -configuration Release -arch arm64 build CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+        run: ./build.sh

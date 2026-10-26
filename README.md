@@ -1,3 +1,15 @@
+# cmd-eikana — kitsuyui source-build fork
+
+This fork follows [dominion525/cmd-eikana](https://github.com/dominion525/cmd-eikana)
+through reviewed source changes. It uses its own application identity and manual
+updates; it does not install upstream release binaries.
+
+See [FORK.md](FORK.md) for local builds, verification, upstream review and recovery.
+Run `./build.sh` and `./Scripts/test-local.sh` from this checkout. The upstream
+instructions below describe the **upstream distribution**, not this fork.
+
+---
+
 # ⌘英かな (cmd-eikana) - Apple Silicon Fork
 
 ![Build](https://github.com/dominion525/cmd-eikana/actions/workflows/build.yml/badge.svg)

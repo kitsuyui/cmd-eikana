@@ -8,7 +8,6 @@
 
 import Cocoa
 import ServiceManagement
-import Sparkle
 
 class ViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
   /// 設定の保存先。テストでは記録するだけの UserDefaults に差し替える
@@ -26,18 +25,15 @@ class ViewController: NSViewController, NSTableViewDataSource, NSTableViewDelega
   @IBOutlet weak var lunchAtStartup: NSButton!
   @IBOutlet weak var checkUpdateAtlaunch: NSButton!
 
-  // Sparkle の updater は AppDelegate が保持している
-  private var updater: SPUUpdater {
-    (NSApp.delegate as! AppDelegate).updaterController.updater
-  }
-
   override func viewDidLoad() {
     super.viewDidLoad()
     // Do any additional setup after loading the view.
 
     reflectSavedShowIcon()
 
-    checkUpdateAtlaunch.state = updater.automaticallyChecksForUpdates ? .on : .off
+    checkUpdateAtlaunch.state = .off
+    checkUpdateAtlaunch.isEnabled = false
+    checkUpdateAtlaunch.title = "Updates are installed manually"
 
     // 設定画面を開いたままシステム設定で変えられた場合も、こちらに戻ってきたときに読み直す
     NotificationCenter.default.addObserver(
@@ -76,10 +72,13 @@ class ViewController: NSViewController, NSTableViewDataSource, NSTableViewDelega
     reflectLaunchAtStartup()
   }
   @IBAction func clickCheckUpdateAtlaunch(_ sender: AnyObject) {
-    updater.automaticallyChecksForUpdates = (checkUpdateAtlaunch.state == .on)
+    checkUpdateAtlaunch.state = .off
   }
-  // 結果（最新である・失敗した・更新がある）の表示は Sparkle の標準 UI が行う
+
   @IBAction func checkUpdateButton(_ sender: AnyObject) {
-    updater.checkForUpdates()
+    let alert = NSAlert()
+    alert.messageText = "Manual updates"
+    alert.informativeText = "Install a new build after reviewing the source changes. This app does not download or install updates."
+    alert.runModal()
   }
 }
