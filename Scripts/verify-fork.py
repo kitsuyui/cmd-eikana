@@ -50,6 +50,32 @@ if len(sys.argv) > 1:
     require(architectures == 'arm64', f'Unexpected architecture: {architectures}')
     linked = subprocess.check_output(['otool', '-L', str(binary)], text=True)
     require('Sparkle' not in linked, 'Binary links Sparkle')
+    require(built.get('LSMinimumSystemVersion') == '26.0', 'Expected macOS 26 or later')
+    require('CFBundleURLTypes' not in built, 'Unexpected URL handler')
+    require(not (app / 'Contents/Library/LoginItems').exists(), 'Unexpected login helper')
+    require(not any(path.is_symlink() for path in app.rglob('*')), 'Unexpected symlink in app')
+    executables = [p for p in app.rglob('*') if p.is_file() and p.stat().st_mode & 0o111]
+    require(executables == [binary], 'Unexpected executable in app')
+
+    signed = subprocess.check_output(['codesign', '-d', '--entitlements', '-', '--xml', str(app)])
+    require(plistlib.loads(signed) == {'com.apple.security.app-sandbox': True},
+            'Only the App Sandbox entitlement is allowed')
+    signature = subprocess.check_output(['codesign', '-dvv', str(app)], stderr=subprocess.STDOUT,
+                                        text=True)
+    require(re.search(r'flags=.*\bruntime\b', signature), 'Hardened Runtime is required')
+    load_commands = subprocess.check_output(['xcrun', 'vtool', '-show-build', str(binary)], text=True)
+    require(re.search(r'minos\s+26\.0\b', load_commands), 'Unexpected minimum OS in executable')
+    imports = subprocess.check_output(['xcrun', 'nm', '-u', str(binary)], text=True)
+    for api in ('CGEventTapCreate', 'CGPreflightListenEventAccess', 'CGRequestListenEventAccess',
+                'TISSelectInputSource',
+                'CGPreflightPostEventAccess', 'CGRequestPostEventAccess',
+                'CGEventCreateKeyboardEvent', 'CGEventPost'):
+        require(f'_{api}' in imports.split(), f'Missing {api}')
+    for api in ('AXIsProcessTrusted', 'AXUIElement', 'CGEventTapPost', 'CGEventPostTo',
+                'CGEventKeyboardGetUnicodeString', 'CGEventKeyboardSetUnicodeString',
+                'CGEventSetIntegerValueField', 'CGEventSourceKeyState', 'CGEventCreateMouseEvent', 'TISEnableInputSource',
+                'AESend', 'SMLoginItemSetEnabled', 'SMAppService', 'NSURLSession', 'NSAppleScript'):
+        require(api not in imports, f'Unexpected API in Command-only build: {api}')
 if errors:
     raise SystemExit('\n'.join(errors))
 print('Fork identity, dependency and publishing checks passed.')

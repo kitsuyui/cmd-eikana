@@ -1,12 +1,19 @@
-# cmd-eikana — kitsuyui source-build fork
+# ⌘英かな for Apple Silicon
 
-This fork follows [dominion525/cmd-eikana](https://github.com/dominion525/cmd-eikana)
-through reviewed source changes. It uses its own application identity and manual
-updates; it does not install upstream release binaries.
+This source-build fork follows [dominion525/cmd-eikana](https://github.com/dominion525/cmd-eikana).
+Its macOS 26+ build focuses on single taps of the left and right Command
+keys. Choose a keyboard input source or send Eisu or Kana independently
+for each side. Direct switching needs only Input Monitoring. Only the
+optional key actions need permission to post events.
 
-See [FORK.md](FORK.md) for local builds, verification, upstream review and recovery.
-Run `./build.sh` and `./Scripts/test-local.sh` from this checkout. The upstream
-instructions below describe the **upstream distribution**, not this fork.
+Build with `./build.sh` and run `./Scripts/test-local.sh` for tests.
+See [FORK.md](FORK.md) for setup, permission details, verification and
+reviewed upstream updates. This build has no updater or login helper.
+
+## Upstream distribution
+
+The following instructions describe the upstream app. Its downloads,
+requirements, signing and update process apply to that distribution.
 
 ---
 

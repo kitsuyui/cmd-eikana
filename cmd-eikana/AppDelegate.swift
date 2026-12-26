@@ -16,7 +16,61 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
   var windowController: NSWindowController?
   var preferenceWindowController: PreferenceWindowController!
-  let keyEvent = KeyEvent()
+  private lazy var keyEvent = KeyEvent()
+  private lazy var commands = CommandSwitch(defaults: .standard, services: .system {
+    guard let id = NSWorkspace.shared.frontmostApplication?.bundleIdentifier else { return true }
+    return exclusionAppsDict[id] != nil
+  })
+  private lazy var monitor = CommandMonitor(commands)
+  private lazy var commandMenu = CommandMenu(commands, changeMode: { [weak self] reduced in
+    guard let self else { return }
+    if self.commands.reduced {
+      self.monitor.stop()
+      NSWorkspace.shared.notificationCenter.removeObserver(
+        self, name: NSWorkspace.didActivateApplicationNotification, object: nil)
+    } else {
+      self.keyEvent.stop()
+    }
+    activeKeyTextField?.blur()
+    self.preferenceWindowController.close()
+    self.commands.setReduced(reduced)
+    self.startMode()
+  }, check: { [weak self] in self?.checkMonitoring() })
+
+  private func checkMonitoring() {
+    if !monitor.start() { CommandMenu.guide(retry: monitor.start) }
+  }
+
+  // Keep the exclusion editor populated independently of the remapping engine.
+  @objc private func frontmostChanged(_ notification: Notification) {
+    rememberFrontmostApp()
+  }
+
+  private func rememberFrontmostApp() {
+    guard let app = NSWorkspace.shared.frontmostApplication, let name = app.localizedName,
+          let id = app.bundleIdentifier, let ownID = Bundle.main.bundleIdentifier else { return }
+    activeAppsList = ActiveAppTracker.update(
+      recentApps: activeAppsList, activatedName: name, activatedId: id,
+      selfBundleId: ownID, exclusionAppsDict: exclusionAppsDict).recentApps
+  }
+
+  private func startMode() {
+    if !commands.reduced { loadMappings(.standard) }
+    preferenceWindowController = PreferenceWindowController.getInstance()
+    if commands.reduced {
+      if let tabs = preferenceWindowController.contentViewController as? NSTabViewController,
+         let remap = tabs.tabViewItems.first(where: { $0.viewController is ShortcutsController }) {
+        tabs.removeTabViewItem(remap)
+      }
+      rememberFrontmostApp()
+      NSWorkspace.shared.notificationCenter.addObserver(
+        self, selector: #selector(frontmostChanged(_:)),
+        name: NSWorkspace.didActivateApplicationNotification, object: nil)
+      checkMonitoring()
+    } else {
+      keyEvent.start()
+    }
+  }
 
   func applicationDidFinishLaunching(_ aNotification: Notification) {
     // Insert code here to initialize your application
@@ -27,8 +81,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     let userDefaults = UserDefaults.standard
 
-    // Test hosts must not register login items or persist launch settings.
-    if !StartupSettings.isRunningAsTestHost(environment: ProcessInfo.processInfo.environment) {
+    let testing = StartupSettings.isRunningAsTestHost(environment: ProcessInfo.processInfo.environment)
+    if !testing {
       prepareLaunchAtStartupOnLaunch(
         defaults: userDefaults,
         currentVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
@@ -39,7 +93,43 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       from: userDefaults.object(forKey: "exclusionApps"))
     exclusionAppsDict = StartupSettings.exclusionAppsDict(exclusionAppsList)
 
-    // ショートカット設定。保存が無いときは移行した設定か初期設定を保存しておく
+    ////////////////////////////
+    // UIの初期化
+    ////////////////////////////
+
+    let menu = NSMenu()
+    statusItem.button?.title = "⌘"
+    statusItem.menu = menu
+    // 「メニューバーにアイコンを表示」の保存値を起動時に反映する（設定画面と同じく、未設定なら表示）
+    if !testing {
+      statusItem.isVisible = (userDefaults.object(forKey: "showIcon") as? Int ?? 1) == 1
+    }
+
+    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown"
+
+    menu.addItem(
+      withTitle: "About ⌘英かな \(version)", action: #selector(AppDelegate.open(_:)), keyEquivalent: ""
+    )
+    menu.addItem(
+      withTitle: "Preferences...", action: #selector(AppDelegate.openPreferencesSerector(_:)),
+      keyEquivalent: "")
+    let settings = menu.addItem(withTitle: commandMenu.menu.title, action: nil, keyEquivalent: "")
+    if !testing { settings.submenu = commandMenu.menu }
+    menu.addItem(NSMenuItem.separator())
+    menu.addItem(
+      withTitle: "Restart", action: #selector(AppDelegate.restart(_:)), keyEquivalent: "")
+    menu.addItem(withTitle: "Quit", action: #selector(AppDelegate.quit(_:)), keyEquivalent: "")
+
+    if testing {
+      // Screen tests need the storyboard, but no live menu actions or startup writes.
+      preferenceWindowController = PreferenceWindowController.getInstance()
+      return
+    }
+    startMode()
+  }
+
+  private func loadMappings(_ userDefaults: UserDefaults) {
+    // Migrate legacy mappings only when entering the remapping mode.
     let mappings = StartupSettings.mappings(
       saved: userDefaults.object(forKey: "mappings"),
       oneShotModifiers: userDefaults.object(forKey: "oneShotModifiers"))
@@ -56,41 +146,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     keyMappingListToShortcutList()
-
-    ////////////////////////////
-    // UIの初期化
-    ////////////////////////////
-
-    preferenceWindowController = PreferenceWindowController.getInstance()
-
-    let menu = NSMenu()
-    statusItem.button?.title = "⌘"
-    statusItem.menu = menu
-    // 「メニューバーにアイコンを表示」の保存値を起動時に反映する（設定画面と同じく、未設定なら表示）
-    statusItem.isVisible = (userDefaults.object(forKey: "showIcon") as? Int ?? 1) == 1
-
-    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown"
-
-    menu.addItem(
-      withTitle: "About ⌘英かな \(version)", action: #selector(AppDelegate.open(_:)), keyEquivalent: ""
-    )
-    menu.addItem(
-      withTitle: "Preferences...", action: #selector(AppDelegate.openPreferencesSerector(_:)),
-      keyEquivalent: "")
-    menu.addItem(NSMenuItem.separator())
-    menu.addItem(
-      withTitle: "Restart", action: #selector(AppDelegate.restart(_:)), keyEquivalent: "")
-    menu.addItem(withTitle: "Quit", action: #selector(AppDelegate.quit(_:)), keyEquivalent: "")
-
-    // テストのホストとして起動されたときは、権限の確認（ダイアログ）とキーの見張りを始めない。
-    // テストのビルドは毎回別のアプリとして扱われ、起動のたびにアクセシビリティのダイアログが出てしまう。テストはキー処理を直接呼ぶので見張りは要らない
-    if !StartupSettings.isRunningAsTestHost(environment: ProcessInfo.processInfo.environment) {
-      keyEvent.start()
-    }
-  }
-
-  func applicationWillTerminate(_ aNotification: Notification) {
-    // Insert code here to tear down your application
   }
 
   func applicationDidResignActive(_ notification: Notification) {
@@ -98,7 +153,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   }
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
   {
-    preferenceWindowController.showAndActivate(self)
+    preferenceWindowController?.showAndActivate(self)
     return false
   }
 
@@ -118,7 +173,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
   @IBAction func openPreferencesSerector(_ sender: NSButton) {
-    preferenceWindowController.showAndActivate(self)
+    preferenceWindowController?.showAndActivate(self)
   }
 
   @IBAction func restart(_ sender: NSButton) {

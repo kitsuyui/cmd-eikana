@@ -95,6 +95,22 @@ extension GlobalStateTests.ShortcutsControllerTests {
     #expect(fixture.savedMappings?.count == 1)
   }
 
+  @MainActor @Test func deletedRowsIgnorePendingViewAndControlRequests() {
+    let fixture = ScreenFixture(mappings: [createMapping(inputKeyCode: 55, outputKeyCode: 102)])
+    defer { fixture.restore() }
+    let controller = fixture.controller
+    for row in [-1, 1] {
+      let view = controller.tableView(controller.tableView, viewFor: fixture.column("enable"), row: row)
+      #expect(view == nil)
+      let button = NSButton()
+      button.tag = row
+      controller.toggleEnable(button)
+      controller.remove(menu(selecting: .remove, row: row))
+    }
+    #expect(keyMappingList.count == 1 && keyMappingList[0].enable)
+    #expect(fixture.savedMappings == nil)
+  }
+
   @MainActor @Test func moveToBottomMenuReordersRows() {
     let fixture = ScreenFixture(mappings: [
       createMapping(inputKeyCode: 55, outputKeyCode: 102),

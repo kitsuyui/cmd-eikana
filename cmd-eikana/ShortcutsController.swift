@@ -42,12 +42,14 @@ class ShortcutsController: NSViewController, NSTableViewDataSource, NSTableViewD
 
   func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView?
   {
-    let id = tableColumn!.identifier
+    // AppKit can request the previous last row while a deletion reloads the table.
+    guard let id = tableColumn?.identifier, keyMappingList.indices.contains(row) else { return nil }
+    let mapping = keyMappingList[row]
 
     if let cell = tableView.makeView(withIdentifier: id, owner: nil) as? NSTableCellView {
       switch id.rawValue {
       case "input", "output":
-        let value = id.rawValue == "input" ? keyMappingList[row].input : keyMappingList[row].output
+        let value = id.rawValue == "input" ? mapping.input : mapping.output
 
         let textField = cell.subviews[0] as! KeyTextField
 
@@ -67,7 +69,7 @@ class ShortcutsController: NSViewController, NSTableViewDataSource, NSTableViewD
       case "enable":
         let button = cell.subviews[0] as! NSButton
 
-        button.state = keyMappingList[row].enable ? .on : .off
+        button.state = mapping.enable ? .on : .off
         button.tag = row
         button.target = self
         button.action = #selector(ShortcutsController.toggleEnable(_:))
@@ -81,6 +83,7 @@ class ShortcutsController: NSViewController, NSTableViewDataSource, NSTableViewD
     return nil
   }
   @objc func toggleEnable(_ sender: NSButton) {
+    guard keyMappingList.indices.contains(sender.tag) else { return }
     keyMappingList[sender.tag].enable.toggle()
     tableReload()
   }
@@ -88,8 +91,9 @@ class ShortcutsController: NSViewController, NSTableViewDataSource, NSTableViewD
   @objc func remove(_ sender: MappingMenu) {
     activeKeyTextField?.blur()
 
+    guard let row = sender.row, keyMappingList.indices.contains(row) else { return }
     if let operation = MappingMenuOperation(rawValue: sender.selectedTag()) {
-      keyMappingList = KeyMappingListEditor.apply(operation, at: sender.row!, to: keyMappingList)
+      keyMappingList = KeyMappingListEditor.apply(operation, at: row, to: keyMappingList)
     }
 
     tableReload()
