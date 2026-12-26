@@ -42,6 +42,21 @@ class KeyEvent: NSObject {
     super.init()
   }
 
+  private var permissionTimer: Timer?
+  private var monitors: [Any] = []
+
+  func stop() {
+    permissionTimer?.invalidate()
+    permissionTimer = nil
+    NSWorkspace.shared.notificationCenter.removeObserver(self)
+    for monitor in monitors { NSEvent.removeMonitor(monitor) }
+    monitors.removeAll()
+    if let eventTap { CFMachPortInvalidate(eventTap) }
+    eventTap = nil
+    modifierTap.cancel()
+    isExclusionApp = false
+  }
+
   func start() {
     // 起動時点の最前面アプリで除外状態を決める。切り替え通知が来るまで判定されないと、除外アプリ上でも変換してしまう
     if let frontmostApp = NSWorkspace.shared.frontmostApplication {
@@ -65,9 +80,9 @@ class KeyEvent: NSObject {
     let checkOptionPrompt = kAXTrustedCheckOptionPrompt.takeRetainedValue() as NSString
     let options: CFDictionary = [checkOptionPrompt: true] as NSDictionary
 
-    if !AXIsProcessTrustedWithOptions(options) {
+    if !AXIsProcessTrustedWithOptions(options) || !CGPreflightListenEventAccess() {
       // アクセシビリティに設定されていない場合、設定されるまでループで待つ
-      Timer.scheduledTimer(
+      permissionTimer = Timer.scheduledTimer(
         timeInterval: 1.0,
         target: self,
         selector: #selector(KeyEvent.watchAXIsProcess(_:)),
@@ -124,14 +139,16 @@ class KeyEvent: NSObject {
       .scrollWheel,
     ]
 
-    NSEvent.addGlobalMonitorForEvents(matching: nsEventMaskList) { _ in
+    let global = NSEvent.addGlobalMonitorForEvents(matching: nsEventMaskList) { _ in
       self.modifierTap.cancel()
     }
 
-    NSEvent.addLocalMonitorForEvents(matching: nsEventMaskList) { (event: NSEvent) -> NSEvent? in
+    let local = NSEvent.addLocalMonitorForEvents(matching: nsEventMaskList) { (event: NSEvent) -> NSEvent? in
       self.modifierTap.cancel()
       return event
     }
+
+    monitors = [global, local].compactMap { $0 }
 
     let eventMaskList = [
       CGEventType.keyDown.rawValue,
@@ -145,7 +162,7 @@ class KeyEvent: NSObject {
       eventMask |= (1 << mask)
     }
 
-    let observer = UnsafeMutableRawPointer(Unmanaged.passRetained(self).toOpaque())
+    let observer = UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque())
 
     guard
       let eventTap = CGEvent.tapCreate(
@@ -230,10 +247,6 @@ class KeyEvent: NSObject {
   }
 
   func keyDown(_ event: CGEvent) -> Unmanaged<CGEvent>? {
-    #if DEBUG
-      print(KeyboardShortcut(event).toString())
-    #endif
-
     modifierTap.cancel()
 
     if let keyTextField = activeKeyTextField {
@@ -272,10 +285,6 @@ class KeyEvent: NSObject {
   }
 
   func modifierKeyDown(_ event: CGEvent) -> Unmanaged<CGEvent>? {
-    #if DEBUG
-      print(KeyboardShortcut(event).toString())
-    #endif
-
     modifierTap.modifierDown(CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode)))
 
     if let keyTextField = activeKeyTextField, keyTextField.isAllowModifierOnly {
@@ -313,10 +322,6 @@ class KeyEvent: NSObject {
     else {
       return Unmanaged.passUnretained(mediaKeyEvent.event)
     }
-
-    #if DEBUG
-      print(KeyboardShortcut(keyCode: mappingKeyCode, flags: mediaKeyEvent.flags).toString())
-    #endif
 
     if let keyTextField = activeKeyTextField {
       // 出力欄はメディアキーを受け付けない（出力として送れないため）。記録しない操作は OS にそのまま通す

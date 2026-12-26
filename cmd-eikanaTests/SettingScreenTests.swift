@@ -199,22 +199,23 @@ extension GlobalStateTests {
       #expect(controller.showIcon.state == .on)
     }
 
-    @MainActor @Test func menuBarHasFourItemsAndASeparatorInOrder() {
+    @MainActor @Test func menuBarHasFiveItemsAndASeparatorInOrder() {
       let titles = statusItem.menu?.items.map { $0.title } ?? []
-      #expect(titles.count == 5)
+      #expect(titles.count == 6)
       #expect(titles[0].hasPrefix("About ⌘英かな "))
       #expect(titles[1] == "Preferences...")
-      #expect(titles[2] == "")
-      #expect(titles[3] == "Restart")
-      #expect(titles[4] == "Quit")
+      #expect(titles[2] == commandText("Command Key Settings", "⌘キー設定"))
+      #expect(titles[3] == "")
+      #expect(titles[4] == "Restart")
+      #expect(titles[5] == "Quit")
     }
 
     @MainActor @Test func menuItemsTargetTheExpectedActions() {
       let items = statusItem.menu?.items ?? []
       #expect(items[0].action == #selector(AppDelegate.open(_:)))
       #expect(items[1].action == #selector(AppDelegate.openPreferencesSerector(_:)))
-      #expect(items[3].action == #selector(AppDelegate.restart(_:)))
-      #expect(items[4].action == #selector(AppDelegate.quit(_:)))
+      #expect(items[4].action == #selector(AppDelegate.restart(_:)))
+      #expect(items[5].action == #selector(AppDelegate.quit(_:)))
     }
   }
 }
